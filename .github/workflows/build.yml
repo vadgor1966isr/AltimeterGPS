@@ -30,6 +30,8 @@ jobs:
           unzip -q AltimeterGPS_CloudBuild.zip -d extracted
 
       - name: Build APK
+       env:
+          POI_INFORMATION_ACCESS_TOKEN: ${{ secrets.POI_INFORMATION_ACCESS_TOKEN }}
         run: |
           PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle.kts -o -name settings.gradle | head -n 1)")
           cd "$PROJECT_DIR"
