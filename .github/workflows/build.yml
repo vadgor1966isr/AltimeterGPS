@@ -28,7 +28,7 @@ jobs:
       - name: Extract project
         run: |
           mkdir extracted
-          unzip -q AltimeterGPS_CloudBuild.zip -d extracted
+          unzip -q GeoTracker_v4_3_4_foreca_hourly_fix.zip -d extracted
 
       - name: Build APK
         env:
