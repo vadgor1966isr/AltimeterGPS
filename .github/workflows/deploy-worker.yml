@@ -7,7 +7,7 @@ on:
     branches:
       - main
     paths:
-      - 'GeoTracker_POI_Cloudflare_1_0_9.zip'
+      - 'GeoTracker_POI_Cloudflare_1_1_0_route_weather_datetime.zip'
       - '.github/workflows/deploy-worker.yml'
 
 permissions:
@@ -27,18 +27,18 @@ jobs:
           node-version: 22
 
       - name: Extract Worker archive
-        run: unzip -q GeoTracker_POI_Cloudflare_1_0_9.zip -d worker
+        run: unzip -q GeoTracker_POI_Cloudflare_1_1_0_route_weather_datetime.zip -d worker
 
       - name: Install dependencies
-        working-directory: worker/GeoTracker_POI_Cloudflare_1_0_9
+        working-directory: worker/GeoTracker_POI_Cloudflare_1_1_0_route_weather_datetime.zip
         run: npm install --no-audit --no-fund
 
       - name: Check JavaScript and run tests
-        working-directory: worker/GeoTracker_POI_Cloudflare_1_0_9
+        working-directory: worker/GeoTracker_POI_Cloudflare_1_1_0_route_weather_datetime.zip
         run: npm run check
 
       - name: Configure Foreca API secret
-        working-directory: worker/GeoTracker_POI_Cloudflare_1_0_9
+        working-directory: worker/GeoTracker_POI_Cloudflare_1_1_0_route_weather_datetime.zip
         run: |
           printf '%s' "$FORECA_API_KEY" | npx wrangler secret put FORECA_API_KEY
         env:
@@ -47,7 +47,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Deploy Cloudflare Worker
-        working-directory: worker/GeoTracker_POI_Cloudflare_1_0_9
+        working-directory: worker/GeoTracker_POI_Cloudflare_1_1_0_route_weather_datetime.zip
         run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
