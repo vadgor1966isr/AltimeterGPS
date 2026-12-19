@@ -1,3 +1,4 @@
+```yaml
 name: Build Android APK
 
 on:
@@ -29,13 +30,28 @@ jobs:
           mkdir extracted
           unzip -q GeoTracker_v4_3_4_foreca_hourly_fix.zip -d extracted
 
+      - name: Create temporary POI dependency script
+        run: |
+          cat > poi-dependency.init.gradle <<'EOF'
+          allprojects {
+              afterEvaluate {
+                  if (project.path == ":app") {
+                      dependencies.add(
+                          "implementation",
+                          "org.mapsforge:mapsforge-poi-android:0.25.0"
+                      )
+                  }
+              }
+          }
+          EOF
+
       - name: Build APK
         env:
           POI_INFORMATION_ACCESS_TOKEN: ${{ secrets.POI_INFORMATION_ACCESS_TOKEN }}
         run: |
-          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle.kts -o -name settings.gradle | head -n 1)")
+          PROJECT_DIR=$(dirname "$(find extracted \( -name settings.gradle.kts -o -name settings.gradle \) | head -n 1)")
           cd "$PROJECT_DIR"
-          gradle assembleDebug
+          gradle -I "$GITHUB_WORKSPACE/poi-dependency.init.gradle" assembleDebug
 
       - name: Collect Mapsforge dependencies
         if: always()
@@ -48,7 +64,7 @@ jobs:
             cd mapsforge-dependencies
             zip -qr ../mapsforge-dependencies.zip .
           else
-            echo "Mapsforge dependencies not found in Gradle cache"
+            echo "Mapsforge dependencies not found"
           fi
 
       - name: Upload Mapsforge dependencies
@@ -60,7 +76,10 @@ jobs:
           if-no-files-found: warn
 
       - name: Upload APK
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: AltimeterGPS
           path: extracted/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
+```
